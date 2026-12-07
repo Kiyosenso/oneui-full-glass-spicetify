@@ -1,22 +1,41 @@
-# One UI Translucent Glass (Spicetify Theme)
+<div align="center">
 
-![Preview](./preview.jpg)
+# One UI Translucent Glass
 
-A lightweight, full-window **One UI-inspired translucent Spicetify theme** featuring a floating frosted-glass player pill, borderless rounded translucent panels, circular cover art, and a dynamically blurred album-art backdrop.
+**A One UI-inspired floating frosted-glass player pill, borderless translucent panels, circular cover art, and a dynamic blurred album-art backdrop for Spotify.**
 
-## Features
+![License](https://img.shields.io/github/license/Kiyosenso/oneui-full-glass-spicetify?style=flat-square)
+![Stars](https://img.shields.io/github/stars/Kiyosenso/oneui-full-glass-spicetify?style=flat-square)
+![Spicetify](https://img.shields.io/badge/Spicetify-Marketplace%20Theme-1DB954?style=flat-square&logo=spotify)
 
-- **Dynamic Blurred Album-Art Backdrop:** Smoothly updates with the current song (`songchange` & `onplaypause`) and caches the last artwork URL for instant boot.
-- **Floating One UI Frosted-Glass Pill:** Translucent rounded bottom player bar (`backdrop-filter: blur(36px) saturate(200%)`) with subtle top specular highlight and circular cover art.
-- **Borderless Translucent Panels & Gradient Headers:** Left sidebar, middle view, right Now Playing sidebar, and top navigation bar blend seamlessly with smooth vertical gradients.
-- **Low-End Laptop Friendly:** Uses a single GPU-composited backdrop layer (`translateZ(0)`) with no heavy live blur on huge scrolling panels.
+<br />
 
-## Installation
+![One UI Translucent Glass Preview](./preview.jpg)
 
-### Option 1: Spicetify Marketplace
-Search for **One UI Translucent Glass** in the **Themes** tab of Spicetify Marketplace and click **Install**.
+</div>
 
-### Option 2: Manual Install (Windows PowerShell)
+---
+
+## ✨ Highlights
+
+| Feature | Details |
+| :--- | :--- |
+| **Dynamic Blurred Backdrop** | Automatically adapts to the currently playing track's album art (`songchange` & `onplaypause`) with cached cover art for instant boot. |
+| **One UI Frosted-Glass Pill** | Floating bottom player bar (`blur(36px) saturate(200%)`) with subtle top specular highlight and circular cover art. |
+| **Seamless Translucent Panels** | Borderless rounded (`24px`) left library bar, middle view, and right Now Playing sidebar with smooth gradient top & sticky headers. |
+| **Low-End Laptop Friendly** | Uses a single GPU-composited backdrop layer (`translateZ(0)`) instead of heavy live blur on huge scrolling panels. |
+| **Icon & Cover Art Safe** | Never overrides contrast CSS variables or strips right-sidebar cover art backgrounds. |
+
+---
+
+## 📦 Installation
+
+### Method 1 — Spicetify Marketplace (Recommended)
+1. Open **Spotify** → **Marketplace** → **Themes**.
+2. Set the sort dropdown to **Newest** (or **Last Updated**) or search **`One UI Translucent Glass`**.
+3. Click **Install**.
+
+### Method 2 — Manual Install (Windows PowerShell)
 
 ```powershell
 $themeDir = Join-Path $env:APPDATA "spicetify\Themes\OneUI-Glass"
@@ -29,6 +48,20 @@ spicetify config current_theme OneUI-Glass color_scheme OneUI-Glass inject_css 1
 spicetify apply
 ```
 
-## License
+---
 
-MIT — free for everyone to use and modify.
+## 🎨 Customization
+
+Edit `user.css` to tweak panel translucency or backdrop intensity, then run `spicetify apply`:
+
+```css
+:root {
+  --oneui-panel-tint: rgba(12, 12, 16, 0.56); /* lower alpha = more see-through */
+}
+```
+
+---
+
+## 📄 License
+
+Released under the [MIT License](./LICENSE).

@@ -1,4 +1,4 @@
-// One UI Full-Window Translucent Glass Theme Script (Optimized & Reliable)
+// One UI Full-Window Translucent Glass Theme Script (Update-Resilient)
 (function OneUIFullGlassTheme() {
   const BG_ID = "oneui-full-glass-bg";
   const CACHE_KEY = "oneui_glass_last_url_v2";
@@ -10,7 +10,10 @@
     if (uri.startsWith("spotify:image:")) {
       return "https://i.scdn.co/image/" + uri.slice("spotify:image:".length);
     }
-    return uri;
+    if (uri.startsWith("https://") || uri.startsWith("http://")) {
+      return uri;
+    }
+    return "";
   }
 
   function ensureBgLayer() {
@@ -35,16 +38,35 @@
     }
   }
 
+  function extractCoverFromPlayer() {
+    const data = Spicetify?.Player?.data;
+    const item = data?.item || data?.track;
+    const meta = item?.metadata;
+
+    const candidates = [
+      meta?.image_xlarge_url,
+      meta?.image_large_url,
+      meta?.image_url,
+      meta?.image_small_url,
+      item?.album?.images?.[0]?.url,
+    ];
+
+    for (const raw of candidates) {
+      const resolved = resolveImageUrl(raw);
+      if (resolved) return resolved;
+    }
+
+    // DOM fallback in case a future Spotify update changes Player.data structure
+    const barImg = document.querySelector(
+      '.Root__now-playing-bar img, [data-testid="now-playing-bar"] [data-testid="cover-art-image"]'
+    );
+    return resolveImageUrl(barImg?.src || "");
+  }
+
   function updateArt() {
     try {
-      const meta = Spicetify?.Player?.data?.item?.metadata;
-      if (!meta) return false;
-      const raw =
-        meta.image_xlarge_url ||
-        meta.image_large_url ||
-        meta.image_url ||
-        meta.image_small_url;
-      const url = resolveImageUrl(raw);
+      ensureBgLayer();
+      const url = extractCoverFromPlayer();
       if (!url) return false;
       hasLiveTrack = true;
       setBackgroundUrl(url, true);
@@ -69,6 +91,10 @@
 
     Spicetify.Player.addEventListener("songchange", updateArt);
     Spicetify.Player.addEventListener("onplaypause", updateArt);
+
+    if (Spicetify?.Platform?.History?.listen) {
+      Spicetify.Platform.History.listen(() => ensureBgLayer());
+    }
 
     let checks = 0;
     function waitForInitialTrack() {

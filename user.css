@@ -1,4 +1,4 @@
-/* One UI Full-Window Translucent Glass Theme for Spicetify */
+/* One UI Full-Window Translucent Glass Theme for Spicetify (Update-Resilient) */
 
 :root {
   --oneui-glass-art: none;
@@ -30,8 +30,10 @@
   box-sizing: border-box !important;
 }
 
-/* Smooth gradient top bar — eliminates abrupt horizontal seam above panels */
-.Root__globalNav {
+/* Smooth gradient top bar — semantic + testid fallbacks */
+.Root__globalNav,
+[data-testid="global-nav"],
+[data-testid="top-bar"] {
   background-color: transparent !important;
   background-image: linear-gradient(
     to bottom,
@@ -43,10 +45,12 @@
   box-shadow: none !important;
 }
 
-/* Borderless rounded translucent panels (no heavy live blur on huge scrolling areas) */
+/* Borderless rounded translucent panels (semantic + data-testid fallbacks) */
 .Root__main-view,
 .Root__nav-bar,
-.Root__right-sidebar {
+.Root__right-sidebar,
+[data-testid="left-sidebar"],
+[data-testid="right-sidebar"] {
   border-radius: 24px !important;
   overflow: hidden !important;
   background-color: var(--oneui-panel-tint) !important;
@@ -54,16 +58,23 @@
   outline: none !important;
 }
 
+/* OverlayScrollbars v1 + v2 rounded clipping */
 .os-host-overflow,
 .os-padding,
+[data-overlayscrollbars],
+[data-overlayscrollbars-viewport],
 div[data-testid="main-view-container"] {
   border-radius: 24px !important;
   overflow: hidden !important;
 }
 
+/* Bottom clearance for floating player pill (v1 + v2 scroll containers) */
 .Root__main-view .main-view-container__scroll-node-child,
+.Root__main-view [data-overlayscrollbars-contents],
 .Root__right-sidebar .os-content,
-.Root__nav-bar .os-content {
+.Root__right-sidebar [data-overlayscrollbars-contents],
+.Root__nav-bar .os-content,
+.Root__nav-bar [data-overlayscrollbars-contents] {
   padding-bottom: 92px !important;
 }
 
@@ -79,6 +90,8 @@ div[data-testid="main-view-container"] {
 }
 
 /* Clear opaque background colors only (never strip background-image on right sidebar) */
+.Root__nav-bar > div,
+.Root__right-sidebar > div,
 #Desktop_LeftSidebar_Id,
 .main-yourLibraryX-libraryContainer,
 .main-yourLibraryX-library,
@@ -99,7 +112,8 @@ div[data-testid="main-view-container"] {
 }
 
 /* Floating One UI-style frosted-glass player pill */
-.Root__now-playing-bar {
+.Root__now-playing-bar,
+[data-testid="now-playing-bar"] {
   position: fixed !important;
   bottom: 12px !important;
   left: 12px !important;
@@ -129,7 +143,9 @@ div[data-testid="main-view-container"] {
 .Root__now-playing-bar footer.main-nowPlayingBar-nowPlayingBar,
 .Root__now-playing-bar .main-nowPlayingBar-nowPlayingBar,
 .Root__now-playing-bar .main-nowPlayingBar-container > div,
-.Root__now-playing-bar .main-nowPlayingBar-nowPlayingBar > div {
+.Root__now-playing-bar .main-nowPlayingBar-nowPlayingBar > div,
+[data-testid="now-playing-bar"] footer,
+[data-testid="now-playing-bar"] > div {
   width: 100% !important;
   height: 100% !important;
   min-height: 0 !important;
@@ -142,7 +158,8 @@ div[data-testid="main-view-container"] {
 }
 
 .Root__now-playing-bar footer.main-nowPlayingBar-nowPlayingBar,
-.Root__now-playing-bar .main-nowPlayingBar-nowPlayingBar {
+.Root__now-playing-bar .main-nowPlayingBar-nowPlayingBar,
+[data-testid="now-playing-bar"] footer {
   padding-inline: 18px !important;
 }
 
@@ -174,7 +191,8 @@ div[data-testid="main-view-container"] {
 .Root__now-playing-bar .main-nowPlayingWidget-coverArt *,
 .Root__now-playing-bar .main-nowPlayingBar-left .cover-art,
 .Root__now-playing-bar .main-nowPlayingBar-left .cover-art-image,
-.Root__now-playing-bar .main-nowPlayingBar-left img {
+.Root__now-playing-bar .main-nowPlayingBar-left img,
+[data-testid="now-playing-bar"] [data-testid="cover-art-image"] {
   background: transparent !important;
   background-color: transparent !important;
   border-radius: 50% !important;
@@ -209,7 +227,8 @@ div[data-testid="main-view-container"] {
 }
 
 .Root__right-sidebar .main-nowPlayingView-coverArtContainer img,
-.main-nowPlayingView-coverArtContainer img {
+.main-nowPlayingView-coverArtContainer img,
+.Root__right-sidebar [data-testid="cover-art-image"] {
   border-radius: 50% !important;
   visibility: visible !important;
   opacity: 1 !important;
@@ -263,7 +282,8 @@ div[data-testid="main-view-container"] {
 }
 
 .main-globalNav-searchInputSection,
-.main-topBar-searchBar input {
+.main-topBar-searchBar input,
+[data-testid="search-input"] {
   border-radius: 999px !important;
   background-color: rgba(255, 255, 255, 0.08) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;

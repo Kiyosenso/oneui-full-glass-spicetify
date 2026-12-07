@@ -62,6 +62,22 @@ Edit `user.css` to tweak panel translucency or backdrop intensity, then run `spi
 
 ---
 
+## 🔄 After a Spotify or Spicetify Update
+
+When Spotify auto-updates on Windows, it replaces its UI bundle (`Apps\xpui\`), which temporarily unpatches Spicetify. The theme itself uses resilient semantic + `data-testid` selectors and a DOM cover-art fallback so it keeps working across UI updates—just run:
+
+```powershell
+spicetify backup apply
+```
+
+Or run the one-click restore script from this repo:
+
+```powershell
+irm "https://raw.githubusercontent.com/Kiyosenso/oneui-full-glass-spicetify/main/restore.ps1" | iex
+```
+
+---
+
 ## 📄 License
 
 Released under the [MIT License](./LICENSE).

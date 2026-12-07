@@ -1,16 +1,21 @@
 [
   {
-    "name": "One UI Full-Window Translucent Glass",
-    "description": "Lightweight Spicetify extension adding a dynamically blurred album-art backdrop and smooth translucent glass across the left, middle, and right panels.",
-    "main": "oneui-full-glass.js",
-    "readme": "README.md",
+    "name": "One UI Translucent Glass",
+    "description": "One UI-inspired floating frosted-glass player pill, borderless rounded translucent panels, circular cover art, and a dynamic blurred album-art backdrop.",
     "preview": "preview.jpg",
+    "readme": "README.md",
+    "usercss": "user.css",
+    "schemes": "color.ini",
+    "include": [
+      "https://raw.githubusercontent.com/Kiyosenso/oneui-full-glass-spicetify/main/theme.js"
+    ],
+    "branch": "main",
     "authors": [
       {
         "name": "Kiyosenso",
         "url": "https://github.com/Kiyosenso"
       }
     ],
-    "tags": ["glass", "translucent", "oneui", "blur", "dynamic-background"]
+    "tags": ["glass", "translucent", "oneui", "blur", "dark"]
   }
 ]

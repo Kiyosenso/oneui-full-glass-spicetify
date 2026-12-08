@@ -2,7 +2,7 @@
 
 # One UI Translucent Glass
 
-**A One UI-inspired floating frosted-glass player pill, borderless translucent panels, circular cover art, and a dynamic blurred album-art backdrop for Spotify.**
+**An all-in-one, One UI-inspired Spotify theme for Spicetify — packing the floating frosted-glass player pill, rounded translucent panels, circular cover art, and dynamic blurred album-art backdrop into a single theme (no separate snippet or extension needed).**
 
 ![License](https://img.shields.io/github/license/Kiyosenso/oneui-full-glass-spicetify?style=flat-square)
 ![Stars](https://img.shields.io/github/stars/Kiyosenso/oneui-full-glass-spicetify?style=flat-square)

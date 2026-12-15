@@ -4,6 +4,7 @@
 
 **A lag-free, all-in-one One UI-inspired Spotify theme for Spicetify — packing the floating frosted-glass player pill, rounded translucent panels, circular cover art, and dynamic blurred album-art backdrop into a single theme optimized for smooth scrolling even on low-end laptops.**
 
+![Version](https://img.shields.io/badge/Version-v2.0-blue?style=flat-square)
 ![License](https://img.shields.io/github/license/Kiyosenso/oneui-translucent-glass-spicetify?style=flat-square)
 ![Stars](https://img.shields.io/github/stars/Kiyosenso/oneui-translucent-glass-spicetify?style=flat-square)
 ![Spicetify](https://img.shields.io/badge/Spicetify-Marketplace%20Theme-1DB954?style=flat-square&logo=spotify)
@@ -52,12 +53,19 @@ Most glassmorphism Spotify themes apply live `backdrop-filter: blur(...)` across
 
 ## 📦 Installation
 
-### Method 1 — Spicetify Marketplace (Recommended)
+### Method 1 — One-Line PowerShell Install (Windows, No Spicetify Required)
+Automatically installs Spicetify (if not already installed), downloads **One UI Translucent Glass**, and applies it to Spotify:
+
+```powershell
+irm "https://raw.githubusercontent.com/Kiyosenso/oneui-translucent-glass-spicetify/main/install.ps1" | iex
+```
+
+### Method 2 — Spicetify Marketplace
 1. Open **Spotify** → **Marketplace** → **Themes**.
 2. Set the sort dropdown to **Newest** (or **Last Updated**) or search **`One UI Translucent Glass`**.
 3. Click **Install**.
 
-### Method 2 — Manual Install (Windows PowerShell)
+### Method 3 — Manual Install (Windows PowerShell)
 
 ```powershell
 $themeDir = Join-Path $env:APPDATA "spicetify\Themes\OneUI-Glass"

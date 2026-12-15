@@ -7,9 +7,9 @@
     "usercss": "user.css",
     "schemes": "color.ini",
     "include": [
-      "https://raw.githubusercontent.com/Kiyosenso/oneui-translucent-glass-spicetify/v1.3.9/theme.js"
+      "https://raw.githubusercontent.com/Kiyosenso/oneui-translucent-glass-spicetify/main/theme.js"
     ],
-    "branch": "v1.3.9",
+    "branch": "main",
     "authors": [
       {
         "name": "Kiyosenso",

@@ -350,8 +350,17 @@
     return resolveImageUrl(barImg?.src || "");
   }
 
+  function syncPlayingClass() {
+    const playing =
+      typeof Spicetify?.Player?.isPlaying === "function"
+        ? Boolean(Spicetify.Player.isPlaying())
+        : Spicetify?.Player?.data?.isPaused === false;
+    document.documentElement.classList.toggle("oneui-is-playing", playing);
+  }
+
   function updateArt() {
     try {
+      syncPlayingClass();
       ensureBgLayer();
       scheduleSidePillsUpdate();
       const url = extractCoverFromPlayer();
@@ -522,6 +531,256 @@
     }
   }
 
+  let lastClockKey = "";
+  let lastClockMinute = -1;
+
+  function syncRow1Marquee(host) {
+    if (!host) return;
+    host.querySelectorAll(".view-homeShortcutsGrid-name").forEach((el) => {
+      if (el.classList.contains("oneui-marquee")) return;
+      const card = el.closest(".view-homeShortcutsGrid-shortcut");
+      const box = el.closest(".view-homeShortcutsGrid-nameWrapper") || el.parentElement;
+      const maxW = card ? card.clientWidth - 16 : (box?.clientWidth || el.clientWidth);
+      if (el.scrollWidth > maxW + 1 || el.scrollWidth > el.clientWidth + 1) {
+        el.classList.add("oneui-marquee");
+      }
+    });
+  }
+
+  function syncHomeClock() {
+    try {
+      const now = new Date();
+      const minuteBucket = Math.floor(now.getTime() / 60000);
+      let widget = document.getElementById("oneui-home-clock");
+      if (widget && widget.isConnected && minuteBucket === lastClockMinute && lastClockKey) {
+        syncRow1Marquee(widget.parentElement);
+        return true;
+      }
+
+      const host = document.querySelector('[data-testid="home-page"] .view-homeShortcutsGrid-shortcuts');
+      if (!host) return false;
+
+      syncRow1Marquee(host);
+
+      if (!widget || widget.parentElement !== host) {
+        if (!widget) {
+          widget = document.createElement("div");
+          widget.id = "oneui-home-clock";
+
+          const timeWrap = document.createElement("div");
+          timeWrap.className = "oneui-clock-time-wrap";
+
+          const timeEl = document.createElement("span");
+          timeEl.className = "oneui-clock-time";
+
+          const ampmEl = document.createElement("span");
+          ampmEl.className = "oneui-clock-ampm";
+
+          timeWrap.append(timeEl, ampmEl);
+
+          const divider = document.createElement("span");
+          divider.className = "oneui-clock-divider";
+
+          const dateWrap = document.createElement("div");
+          dateWrap.className = "oneui-clock-date-wrap";
+
+          const dayEl = document.createElement("span");
+          dayEl.className = "oneui-clock-day";
+
+          const dateEl = document.createElement("span");
+          dateEl.className = "oneui-clock-date";
+
+          const vis = document.createElement("div");
+          vis.className = "oneui-clock-visualizer";
+          for (let i = 0; i < 4; i++) {
+            const wave = document.createElement("span");
+            wave.className = "oneui-vis-wave";
+            vis.appendChild(wave);
+          }
+
+          dateWrap.append(dayEl, dateEl);
+          widget.append(timeWrap, divider, dateWrap, vis);
+        } else if (!widget.querySelector(".oneui-clock-visualizer")) {
+          const vis = document.createElement("div");
+          vis.className = "oneui-clock-visualizer";
+          for (let i = 0; i < 4; i++) {
+            const wave = document.createElement("span");
+            wave.className = "oneui-vis-wave";
+            vis.appendChild(wave);
+          }
+          widget.appendChild(vis);
+        }
+        host.appendChild(widget);
+        lastClockKey = "";
+      }
+
+      const hours24 = now.getHours();
+      const ampm = hours24 >= 12 ? "PM" : "AM";
+      const hours12 = hours24 % 12 || 12;
+      const mins = String(now.getMinutes()).padStart(2, "0");
+      const timeStr = `${hours12}:${mins}`;
+      const dayStr = now.toLocaleDateString(undefined, { weekday: "long" });
+      const dateStr = now.toLocaleDateString(undefined, { month: "long", day: "numeric" });
+      const key = `${timeStr}|${ampm}|${dayStr}|${dateStr}`;
+      lastClockMinute = minuteBucket;
+      if (key === lastClockKey) return true;
+      lastClockKey = key;
+
+      widget.querySelector(".oneui-clock-time").textContent = timeStr;
+      widget.querySelector(".oneui-clock-ampm").textContent = ampm;
+      widget.querySelector(".oneui-clock-day").textContent = dayStr;
+      widget.querySelector(".oneui-clock-date").textContent = dateStr;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function openUpdatesModal() {
+    let overlay = document.getElementById("oneui-updates-modal");
+    if (!overlay) {
+      overlay = document.createElement("div");
+      overlay.id = "oneui-updates-modal";
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) overlay.hidden = true;
+      });
+
+      const card = document.createElement("div");
+      card.className = "oneui-updates-card";
+
+      const titleRow = document.createElement("div");
+      titleRow.className = "oneui-updates-header";
+      const h = document.createElement("span");
+      h.textContent = "Block Spotify Auto-Updates (Windows)";
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "oneui-updates-close";
+      closeBtn.textContent = "×";
+      closeBtn.addEventListener("click", () => {
+        overlay.hidden = true;
+      });
+      titleRow.append(h, closeBtn);
+
+      const note = document.createElement("p");
+      note.className = "oneui-updates-note";
+      note.textContent =
+        "Note: Spotify updates run at the Windows OS level, so themes cannot toggle them from inside the app. " +
+        "Paste either command below into Windows PowerShell (no Admin needed) to block or re-enable updates anytime.";
+
+      const blockCmd =
+        '$u="$env:LOCALAPPDATA\\Spotify\\Update"; Remove-Item $u -Recurse -Force -EA 0; New-Item -ItemType Directory -Force $u | Out-Null; icacls $u /deny "$($env:USERNAME):(OI)(CI)W"';
+      const unblockCmd =
+        '$u="$env:LOCALAPPDATA\\Spotify\\Update"; icacls $u /remove:d $env:USERNAME; Remove-Item $u -Recurse -Force -EA 0';
+
+      function makeBlock(labelText, cmdText) {
+        const wrap = document.createElement("div");
+        wrap.className = "oneui-updates-block";
+
+        const head = document.createElement("div");
+        head.className = "oneui-updates-label";
+        const lbl = document.createElement("span");
+        lbl.textContent = labelText;
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "oneui-updates-copy";
+        copyBtn.textContent = "Copy";
+        copyBtn.addEventListener("click", () => {
+          navigator.clipboard?.writeText?.(cmdText)?.catch?.(() => {});
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => {
+            copyBtn.textContent = "Copy";
+          }, 1500);
+        });
+        head.append(lbl, copyBtn);
+
+        const code = document.createElement("pre");
+        code.className = "oneui-updates-code";
+        code.textContent = cmdText;
+
+        wrap.append(head, code);
+        return wrap;
+      }
+
+      card.append(
+        titleRow,
+        note,
+        makeBlock("Block Spotify Updates (PowerShell)", blockCmd),
+        makeBlock("Unblock & Allow Updates Again (PowerShell)", unblockCmd)
+      );
+      overlay.appendChild(card);
+      document.body.appendChild(overlay);
+    }
+    overlay.hidden = false;
+  }
+
+  function ensureTopLeftMenuButton() {
+    try {
+      const container = document.querySelector(".Root__globalNav .main-globalNav-historyButtonsContainer");
+      if (!container) return false;
+      let btn = document.getElementById("oneui-menu-btn");
+      let menu = document.getElementById("oneui-app-menu");
+      if (!menu) {
+        menu = document.createElement("div");
+        menu.id = "oneui-app-menu";
+        menu.hidden = true;
+        const actions = [
+          ["Settings", () => Spicetify?.Platform?.History?.push?.("/preferences")],
+          ["Reload Spotify", () => location.reload()],
+          [
+            "Fullscreen",
+            () => {
+              if (document.fullscreenElement) document.exitFullscreen?.();
+              else document.documentElement.requestFullscreen?.();
+            }
+          ],
+          ["Block Spotify Updates", openUpdatesModal]
+        ];
+        actions.forEach(([label, fn]) => {
+          const item = document.createElement("button");
+          item.type = "button";
+          item.textContent = label;
+          item.addEventListener("click", (e) => {
+            e.stopPropagation();
+            menu.hidden = true;
+            try { fn(); } catch (_) {}
+          });
+          menu.appendChild(item);
+        });
+        const hint = document.createElement("div");
+        hint.className = "oneui-menu-hint";
+        hint.textContent = "Tip: Press Alt for File/Edit menu";
+        menu.appendChild(hint);
+        document.body.appendChild(menu);
+        document.addEventListener("click", (e) => {
+          if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) {
+            menu.hidden = true;
+          }
+        });
+      }
+      if (!btn) {
+        btn = document.createElement("button");
+        btn.id = "oneui-menu-btn";
+        btn.type = "button";
+        btn.setAttribute("aria-label", "Menu");
+        btn.title = "Menu";
+        btn.innerHTML =
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+          '<circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>' +
+          "</svg>";
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          menu.hidden = !menu.hidden;
+        });
+      }
+      if (btn.parentElement !== container) {
+        container.prepend(btn);
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   function bootstrap() {
     if (!window.Spicetify?.Player?.addEventListener || !document.body) {
       setTimeout(bootstrap, 200);
@@ -530,6 +789,8 @@
 
     ensureBgLayer();
     ensureSidePills();
+    syncHomeClock();
+    ensureTopLeftMenuButton();
 
     try {
       const cached = localStorage.getItem(CACHE_KEY);
@@ -546,7 +807,35 @@
         initCustomWindowControls();
         bindQueueListeners();
         scheduleSidePillsUpdate();
+        syncHomeClock();
       });
+    }
+
+    let homeObserver = null;
+    function ensureHomeClockInstant() {
+      if (syncHomeClock()) {
+        if (homeObserver) {
+          homeObserver.disconnect();
+          homeObserver = null;
+        }
+        return;
+      }
+      if (homeObserver) return;
+      const root = document.querySelector(".Root__main-view") || document.body;
+      if (!root) return;
+      homeObserver = new MutationObserver(() => {
+        if (syncHomeClock() && homeObserver) {
+          homeObserver.disconnect();
+          homeObserver = null;
+        }
+      });
+      homeObserver.observe(root, { childList: true, subtree: true });
+      setTimeout(() => {
+        if (homeObserver) {
+          homeObserver.disconnect();
+          homeObserver = null;
+        }
+      }, 2000);
     }
 
     if (Spicetify?.Platform?.History?.listen) {
@@ -554,6 +843,7 @@
         ensureBgLayer();
         ensureSidePills();
         if (!wcInitialized) initCustomWindowControls();
+        ensureHomeClockInstant();
       });
     }
 
@@ -562,13 +852,18 @@
       const artDone = hasLiveTrack || updateArt();
       if (!queueBound) bindQueueListeners();
       if (!wcInitialized) initCustomWindowControls();
-      if ((artDone && queueBound && wcInitialized) || checks++ >= 50) return;
+      syncHomeClock();
+      if (artDone && queueBound && wcInitialized && ensureTopLeftMenuButton() || checks++ >= 50) return;
       setTimeout(waitForReady, 200);
     }
     waitForReady();
 
     setInterval(() => {
-      if (document.visibilityState !== "hidden") updateSidePills();
+      if (document.visibilityState !== "hidden") {
+        syncPlayingClass();
+        updateSidePills();
+        syncHomeClock();
+      }
     }, 1000);
   }
 
